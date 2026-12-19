@@ -1,17 +1,22 @@
 # Clean VR test start: SteamVR first (and fully up), then the game. Reports whether VR started.
 param([string]$GameDir = "D:\dev\beta_1.0.3_clean", [int]$Timeout = 90)
 
-$steamvr = "D:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\vrstartup.exe"
+$steamvr = "D:\Program Files (x86)\Steam\steamapps\common\iVRy\bin\win64\iVRyLauncher.exe"   # iVRy starts SteamVR itself
 $log = Join-Path $GameDir "BepInEx\LogOutput.log"
 
 Get-Process LethalFantasy -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep 2
 
-if (-not (Get-Process vrcompositor -ErrorAction SilentlyContinue)) {
-    # half-started leftovers (vrserver without compositor) block a clean start
-    Get-Process | Where-Object { $_.Name -match '^vr(server|monitor|dashboard|webhelper|startup)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
-    Start-Sleep 3
-    Write-Host "Starting SteamVR..."
+if ($true) {
+    # always restart SteamVR: resets the iVRy demo timer (and half-started leftovers block a clean start)
+    $vr = { Get-Process | Where-Object { $_.Name -match '^vr(server|monitor|dashboard|webhelper|startup|compositor)$' -or $_.Name -match '^ivry' } }
+    if (& $vr) {
+        Start-Process "vrmonitor://quitsteamvr" -ErrorAction SilentlyContinue   # graceful quit first
+        $t = 0; while ((& $vr) -and $t -lt 20) { Start-Sleep 1; $t++ }
+        & $vr | Stop-Process -Force -ErrorAction SilentlyContinue                # leftovers, compositor included
+    }
+    Start-Sleep 5
+    Write-Host "Starting iVRy (it starts SteamVR)..."
     Start-Process $steamvr
     $t = 0
     while (-not (Get-Process vrcompositor -ErrorAction SilentlyContinue) -and $t -lt $Timeout) { Start-Sleep 2; $t += 2 }

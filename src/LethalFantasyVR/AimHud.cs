@@ -10,6 +10,7 @@ namespace LethalFantasyVR
     /// </summary>
     internal sealed class AimHud : MonoBehaviour
     {
+        static float fit;
         internal static bool Active;
         Canvas aim; CanvasGroup aimGroup;
         readonly List<(RectTransform rt, Transform parent, int index)> moved = new List<(RectTransform, Transform, int)>();
@@ -42,9 +43,12 @@ namespace LethalFantasyVR
             float scale = Mathf.Max(cam.transform.lossyScale.x, 1e-4f);
             // Same angular size as on the panel, but closer (fewer walls in between).
             float d = 0.6f * scale, w = Plugin.UiWidth.Value * scale * 0.6f / Mathf.Max(Plugin.UiDistance.Value, 0.1f);
+            UiDepth.UpdateFade(cam);
+            aimGroup.alpha = (ui.canvasGroup != null ? ui.canvasGroup.alpha : 1f) * UiDepth.Fade;
             var t = aim.transform;
-            t.SetPositionAndRotation(cam.transform.position + cam.transform.forward * d, cam.transform.rotation);
-            t.localScale = Vector3.one * (w / 1920f);
+            float fd = UiDepth.Smooth(ref fit, UiDepth.Fit(cam.transform.position, cam.transform.forward, d, scale));
+            t.SetPositionAndRotation(cam.transform.position + cam.transform.forward * fd, cam.transform.rotation);
+            t.localScale = Vector3.one * (w / 1920f * fd / d);   // same angular size when pulled in
         }
 
         void Ensure()

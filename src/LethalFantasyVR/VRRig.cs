@@ -153,6 +153,7 @@ namespace LethalFantasyVR
             return p != null && p.cameraTransform != null && cam.transform.parent == p.cameraTransform;
         }
 
+        [BeforeRenderOrder(-1000)]   // final head + arms pose before other mods (e.g. 3D hands) read it
         void Apply()
         {
             if (!Plugin.VrActive) return;
@@ -194,8 +195,11 @@ namespace LethalFantasyVR
                 Transform body = ct.parent != null ? ct.parent : ct;
                 Quaternion baseRot = Plugin.LockHorizon.Value ? Yaw(body.rotation) : body.rotation;
                 ct.rotation = baseRot * headRot;
+                ArmsFix.Apply(player, baseRot, headRot);
                 cam.transform.localRotation = Quaternion.identity;
                 cam.transform.localPosition = Quaternion.Inverse(headRot) * headPos;   // local units: player scale applies
+                float dolly = HwcCompat.ZoomDolly(cam, Mathf.Max(ct.lossyScale.x, 1e-4f));
+                if (dolly > 0f) cam.transform.localPosition += Vector3.forward * dolly;   // other mods' FOV zoom: move along the gaze
                 LogMode(true);
                 return;
             }

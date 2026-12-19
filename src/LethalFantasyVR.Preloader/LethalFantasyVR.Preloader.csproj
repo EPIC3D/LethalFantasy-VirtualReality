@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>LFVR.Preloader</AssemblyName>
     <RootNamespace>LethalFantasyVR.Preloader</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BepInEx" HintPath="$(LethalFantasyDir)\BepInEx\core\BepInEx.dll" Private="false" />

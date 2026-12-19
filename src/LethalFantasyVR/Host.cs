@@ -14,7 +14,7 @@ namespace LethalFantasyVR
 
         public static void Init()
         {
-            SceneManager.sceneLoaded += (_, __) => Ensure();
+            SceneManager.sceneLoaded += (_, __) => { Ensure(); if (Plugin.VrActive) HwcCompat.TryPatch(); };
             Application.onBeforeRender += Ensure;   // cheap null check; catches any other teardown
             Ensure();
         }

@@ -121,7 +121,7 @@ namespace LethalFantasyVR
             {
                 var shader = Shader.Find("UI/Default") ?? Shader.Find("Sprites/Default");
                 panelMat = new Material(shader) { mainTexture = rt, renderQueue = 4000 };
-                panelMat.SetInt("unity_GUIZTestMode", (int)CompareFunction.Always);   // never hidden by walls
+                panelMat.SetInt("unity_GUIZTestMode", (int)UiDepth.ZTest());
                 panel = MakeQuad("LFVR_UIPanel", panelMat).transform;
             }
         }
@@ -148,6 +148,7 @@ namespace LethalFantasyVR
             foreach (var c in FindObjectsOfType<Canvas>())
             {
                 if (!c.isRootCanvas) continue;
+                if (EffectOverlays.Is(c)) { ours.Remove(c); if (c.worldCamera != Camera.main || c.renderMode != RenderMode.ScreenSpaceCamera) EffectOverlays.Attach(c, Camera.main); continue; }
                 if (c.renderMode == RenderMode.ScreenSpaceOverlay) ours.Add(c);
                 // Camera-space canvases on the game camera stay there: they hold 3D content (held items in the
                 // hand, Bag/Crucible) that must move with the view, not sit on the flat panel.
@@ -163,7 +164,24 @@ namespace LethalFantasyVR
         }
 
         /// <summary>In front of the player at the recentered forward direction, following body yaw only.</summary>
-        float meshW, meshH, meshD;
+        float meshW, meshH, meshD, panelFit;
+        static CanvasFixer live;
+
+        /// Screen point (mouse pixels) -> the world point where it shows on the curved panel, as a ray from
+        /// the eye. Lets flat-screen mouse code (e.g. other mods' pokes) hit what the panel cursor points at.
+        internal static bool PanelRay(Vector3 screen, out Ray ray)
+        {
+            ray = default;
+            var f = live;
+            if (f == null || f.panel == null || f.meshD <= 0f || Screen.width <= 0 || Screen.height <= 0) return false;
+            float t = screen.x / Screen.width, v = screen.y / Screen.height;
+            float a = (t - 0.5f) * (f.meshW / f.meshD);
+            var local = new Vector3(Mathf.Sin(a) * f.meshD, (v - 0.5f) * f.meshH, Mathf.Cos(a) * f.meshD);
+            Vector3 eye = f.panel.position, p = f.panel.TransformPoint(local);
+            if ((p - eye).sqrMagnitude < 1e-10f) return false;
+            ray = new Ray(eye, (p - eye).normalized);
+            return true;
+        }
         Mesh curve;
 
         void BuildCurve(float w, float h, float d)
@@ -190,6 +208,12 @@ namespace LethalFantasyVR
         {
             var cam = Camera.main;
             if (cam == null) return;
+            if (panelMat != null)
+            {
+                panelMat.SetInt("unity_GUIZTestMode", (int)UiDepth.ZTest());   // live toggle
+                UiDepth.UpdateFade(cam);
+                panelMat.color = new Color(1f, 1f, 1f, UiDepth.Fade);
+            }
             float scale = Mathf.Max(cam.transform.lossyScale.x, 1e-4f);
             Transform body = cam.transform.parent != null ? cam.transform.parent : cam.transform;
             var player = PlayerDriver.LocalPlayer;
@@ -224,7 +248,10 @@ namespace LethalFantasyVR
             // Curved panel: a cylinder segment around the eye, so the edges face the viewer.
             if (!Mathf.Approximately(width, meshW) || !Mathf.Approximately(height, meshH) || !Mathf.Approximately(dist, meshD)) BuildCurve(width, height, dist);
             panel.SetPositionAndRotation(eye, hudRot);
-            panel.localScale = Vector3.one;
+            live = this;
+            // Closer than a wall in front of it (the cylinder scales around the eye: same angular size).
+            float fit = UiDepth.Smooth(ref panelFit, UiDepth.Fit(eye, hudRot * Vector3.forward, dist, scale));
+            panel.localScale = Vector3.one * Mathf.Clamp01(fit / dist);
 
             Vector2 m = Input.mousePosition;
             bool show = HideOsCursor.GameWants && Cursor.lockState != CursorLockMode.Locked && m.x >= 0 && m.y >= 0 && m.x <= Screen.width && m.y <= Screen.height;

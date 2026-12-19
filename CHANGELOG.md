@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.1 - 2026-12-20 (game beta 1.0.3)
+Tested on PSVR (iVRy) with the other LethalFantasy mods installed.
+
+- UI: objects and bodies in front of the panel and prompts now hide them (`UI.Occlude`, on). During
+  gameplay the HUD fades out while something is right in front of you (`UI.HideCloserThan`, 0.7 m).
+  `UI.AvoidWalls` is now off by default.
+- Full-screen effect overlays of other mods (RealityCheck frost, LetItSnow snow veil) are shown over
+  your eyes instead of as a frame on the UI panel (`UI.HeadLockedOverlays`).
+- First-person arms: hidden in VR by default (`Body.Arms`: FollowBody / FollowHead / Hidden;
+  `Body.ArmsDrop` lowers them).
+- Free-cursor mouse rays go through the cursor on the UI panel, so mouse-aimed interactions of other
+  mods hit what you point at.
+- Handle With Care compatibility (patched from this side): the nest view keeps your head look, its
+  automatic camera glances are skipped in VR, and its FOV zoom becomes a move toward what you look at
+  (untested). Its 3D hands and screen overlays are still not VR compatible.
+- Health and safety warning in the README.
+- `tools/vr-run.ps1`: restarts SteamVR (through iVRy) for every test.
+
 ## 0.1.0 - 2026-12-19 (game beta 1.0.3)
 First release. Tested on PSVR (iVRy driver, rotation only) through SteamVR; other headsets untested.
 

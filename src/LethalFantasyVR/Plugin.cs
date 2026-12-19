@@ -15,7 +15,7 @@ namespace LethalFantasyVR
     {
         public const string Guid = "com.epicopy.lethalfantasyvr";
         public const string Name = "LethalFantasy VirtualReality";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, DisableCameraShake, LockHorizon, VolumetricClouds, EndlessGround, VolumetricFog, Grass;
@@ -24,8 +24,10 @@ namespace LethalFantasyVR
         internal static ConfigEntry<bool> CycleCloudModes;
         internal static ConfigEntry<UiMode> Ui;
         internal static ConfigEntry<ShadowMode> Shadows;
-        internal static ConfigEntry<bool> PositionalTracking;
-        internal static ConfigEntry<float> PositionalLimit;
+        internal static ConfigEntry<bool> PositionalTracking, UiAvoidWalls, UiOcclude;
+        internal static ConfigEntry<ArmsMode> Arms;
+        internal static ConfigEntry<string> HeadLockedOverlays;
+        internal static ConfigEntry<float> PositionalLimit, ArmsDrop, UiHideCloserThan;
         internal static ConfigEntry<bool> SplitAimPrompts, Atmosphere, UseRenderPose;
         internal static ConfigEntry<float> VignetteStrength, SnapTurnDegrees;
         internal static ConfigEntry<float> UiDistance, UiWidth, PerfLogSeconds, RenderScale, ViewDistance, ShadowDistance;
@@ -43,6 +45,12 @@ namespace LethalFantasyVR
             DisableCameraShake = Config.Bind("Comfort", "DisableCameraShake", true, "No camera shake in VR (a common cause of motion sickness).");
             PositionalTracking = Config.Bind("Tracking", "Positional", true, "6DoF: move the view with your head position, not only its rotation (headsets with positional tracking; untested). Off = rotation only.");
             PositionalLimit = Config.Bind("Tracking", "PositionalLimit", 0.5f, new ConfigDescription("How far (m, at normal size) the view may move away from the body with head movement.", new AcceptableValueRange<float>(0.1f, 2f)));
+            Arms = Config.Bind("Body", "Arms", ArmsMode.Hidden, "First-person arms in VR (Hidden by default: they, and Handle With Care's 3D hands, do not work well in VR yet): FollowBody (stay with your body, only follow head pitch), FollowHead (the game's own: swing with every head turn), Hidden.");
+            ArmsDrop = Config.Bind("Body", "ArmsDrop", 0.15f, new ConfigDescription("Lower the first-person arms (and other mods' 3D hands) by this much (m at normal size) in VR. Applies live.", new AcceptableValueRange<float>(0f, 0.5f)));
+            UiOcclude = Config.Bind("UI", "Occlude", true, "Objects and bodies in front of the UI panel and prompts hide them (normal depth). Off = always drawn on top.");
+            UiHideCloserThan = Config.Bind("UI", "HideCloserThan", 0.7f, new ConfigDescription("During gameplay, fade out the HUD and prompts while something is closer than this in front of you (m at normal size; 0 = never). Applies live.", new AcceptableValueRange<float>(0f, 2f)));
+            UiAvoidWalls = Config.Bind("UI", "AvoidWalls", false, "Pull the UI panel and prompts in front of a nearby wall or object instead of showing them through it.");
+            HeadLockedOverlays = Config.Bind("UI", "HeadLockedOverlays", "RealityCheck_Frost,LetItSnow_Buried", "Names of full-screen effect canvases (other mods) shown over your eyes instead of on the UI panel. Comma separated.");
             LockHorizon = Config.Bind("Comfort", "LockHorizon", true, "Keep the horizon level: the game never tilts or pitches your view, only your head does.");
             VolumetricClouds = Config.Bind("Graphics", "VolumetricClouds", true, "The game's volumetric clouds in VR (rendered per eye by this mod). Turn off if they look wrong or cost too much.");
             EndlessGround = Config.Bind("Graphics", "EndlessGround", false, "The game's 'endless ground' horizon effect in VR. Off by default: it paints the whole sky green in stereo.");
