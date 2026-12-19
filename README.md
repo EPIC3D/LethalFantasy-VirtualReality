@@ -52,13 +52,13 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 
 ## Requirements
 
-- LethalFantasy beta 1.0.3 with BepInEx 5.
+- LethalFantasy beta 1.0.3 with [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, 5.4.x) installed.
 - An OpenXR runtime set as active: SteamVR (Settings → OpenXR → "Set SteamVR as OpenXR Runtime")
   or the Meta Quest Link app.
 
 ## Install
 
-Unzip into the game folder (BepInEx 5 required). The files go to `BepInEx/plugins/VirtualReality/`
+Unzip into the game folder ([BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, 5.4.x) required). The files go to `BepInEx/plugins/VirtualReality/`
 (`LFVR.dll`, the Unity XR / OpenXR libraries) and `BepInEx/patchers/VirtualReality/`
 (`LFVR.Preloader.dll`). On first start the preloader copies three OpenXR runtime files into
 `LethalFantasy_Data` (they do nothing without this mod). Command line `-novr` starts the game flat.
