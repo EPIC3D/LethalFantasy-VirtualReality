@@ -1,0 +1,43 @@
+# Build output
+bin/
+obj/
+dist/
+
+# Machine-specific game path
+GamePath.props
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+
+# Never commit game or BepInEx binaries
+*.dll
+*.pdb
+
+
+# Local notes
+CLAUDE.md
+CLAUDE.local.md
+
+# Unity and build logs
+unity/Library/
+unity/Logs/
+unity/Temp/
+unity/UserSettings/
+unity/build.log
+build.log
+bundles/
+
+# Internal handoff notes: never on GitHub
+**/HANDOFF*.md
+
+# Harvested Unity XR runtime files (rebuilt locally from unity/)
+lib/
+.harvest/
+unity/create.log
+unity/harvest.log

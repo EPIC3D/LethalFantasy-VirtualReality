@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" width="600" height="180">
+<style>
+.bg{fill:#17151f}.panel{fill:#1b1824}.frame{fill:none;stroke:#3a3445}
+.mtn{fill:#211e2b}.wall{fill:#2a2634}.house{fill:#221e2b}.roof{fill:#3a3547}.win{fill:#F5C518;opacity:.55}
+.floor{fill:#15121c}.grid{stroke:#F5C518;opacity:.45}.horizon{stroke:#F5C518;opacity:.85}
+.shadow{fill:#050408;opacity:.65}.tiny{fill:#f1ece4}.arm{fill:none;stroke:#f1ece4;stroke-linecap:round}
+.ctrl{fill:none;stroke:#F5C518}.visor{fill:#F5C518}.chin{fill:none;stroke:#c9c2b6;stroke-linecap:round}
+.star{fill:#ffffff}.star2{fill:#7ee8fa}.spark{fill:#F5C518}
+.t1{fill:#f5f3fa}.t2{fill:#F5C518}.t3{fill:#8f8a9c}.t4{fill:#a9a3b5}
+</style>
+<defs>
+  <clipPath id="clip"><rect width="600" height="180" rx="16"/></clipPath>
+  <clipPath id="panel"><rect x="14" y="14" width="160" height="152" rx="12"/></clipPath>
+</defs>
+<rect class="bg" width="600" height="180" rx="16"/>
+<g clip-path="url(#clip)">
+<g clip-path="url(#panel)"><g transform="translate(14 14) scale(0.55) translate(-30 -30)">
+  <rect class="panel" x="30" y="30" width="290" height="280"/>
+  <circle class="star" cx="70" cy="56" r="2.6" opacity="0.7"/><circle class="star2" cx="290" cy="52" r="2.4"/><circle class="star" cx="200" cy="60" r="2" opacity="0.5"/>
+  <path class="mtn" d="M30 116 L74 82 L108 104 L156 70 L200 102 L242 78 L284 102 L320 86 V150 H30 Z"/>
+  <rect class="wall" x="30" y="122" width="290" height="28"/>
+  <g class="wall">
+    <rect x="64" y="113" width="10" height="9"/><rect x="88" y="113" width="10" height="9"/><rect x="112" y="113" width="10" height="9"/><rect x="136" y="113" width="10" height="9"/><rect x="160" y="113" width="10" height="9"/><rect x="184" y="113" width="10" height="9"/><rect x="208" y="113" width="10" height="9"/><rect x="232" y="113" width="10" height="9"/><rect x="256" y="113" width="10" height="9"/>
+    <rect x="36" y="100" width="26" height="50"/><rect x="288" y="100" width="26" height="50"/>
+  </g>
+  <rect class="house" x="74" y="132" width="34" height="18"/><polygon class="roof" points="70,132 91,116 112,132"/><rect class="win" x="87" y="137" width="8" height="8"/>
+  <rect class="house" x="238" y="130" width="36" height="20"/><polygon class="roof" points="234,130 256,114 278,130"/><rect class="win" x="252" y="135" width="8" height="8"/>
+  <rect class="floor" x="30" y="150" width="290" height="160"/>
+  <g class="grid" stroke-width="2.6">
+    <line x1="30" y1="164" x2="320" y2="164"/><line x1="30" y1="190" x2="320" y2="190"/><line x1="30" y1="236" x2="320" y2="236"/>
+    <line x1="175" y1="150" x2="-60" y2="310"/><line x1="175" y1="150" x2="70" y2="310"/><line x1="175" y1="150" x2="175" y2="310"/><line x1="175" y1="150" x2="280" y2="310"/><line x1="175" y1="150" x2="410" y2="310"/>
+  </g>
+  <line class="horizon" x1="30" y1="150" x2="320" y2="150" stroke-width="4"/>
+  <g class="shadow">
+    <ellipse cx="150" cy="264" rx="94" ry="32"/><ellipse cx="300" cy="244" rx="40" ry="16"/>
+    <path d="M222 242 Q262 228 282 232 L286 258 Q252 262 226 284 Z"/>
+  </g>
+  <g transform="translate(150 272) scale(1.6) translate(-141 -267)">
+    <ellipse cx="141" cy="267" rx="14" ry="3" fill="#000" opacity="0.5"/>
+    <rect class="tiny" x="134" y="248" width="6" height="19" rx="3"/><rect class="tiny" x="142" y="248" width="6" height="19" rx="3"/>
+    <rect class="tiny" x="129" y="220" width="24" height="32" rx="8"/>
+    <path class="arm" stroke-width="5" d="M132 228 L117 214 M150 228 L165 214"/>
+    <circle class="ctrl" cx="114" cy="210" r="5" stroke-width="2.5"/><circle class="ctrl" cx="168" cy="210" r="5" stroke-width="2.5"/>
+    <rect class="tiny" x="138" y="214" width="6" height="7" rx="2"/>
+    <ellipse class="tiny" cx="141" cy="207" rx="10" ry="11"/>
+    <rect class="visor" x="132" y="196" width="18" height="7" rx="3.5"/>
+    <path class="chin" stroke-width="1.5" d="M135 212 Q141 216 147 212"/>
+  </g>
+</g></g>
+<rect class="frame" x="14" y="14" width="160" height="152" rx="12" stroke-width="1.2"/>
+<path class="star" d="M572 22 L573.2 25.8 L577 27 L573.2 28.2 L572 32 L570.8 28.2 L567 27 L570.8 25.8 Z"/>
+<path class="spark" d="M560 140 L560.8 142.6 L563.4 143.4 L560.8 144.2 L560 146.8 L559.2 144.2 L556.6 143.4 L559.2 142.6 Z"/>
+</g>
+<text class="t3" x="198" y="62" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="13" letter-spacing="3">LETHALFANTASY</text>
+<text x="196" y="106" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="48" font-weight="500" letter-spacing="-0.5"><tspan class="t1">Virtual</tspan><tspan class="t2">Reality</tspan></text>
+<text class="t4" x="198" y="136" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="15">Don't look up!</text>
+</svg>
