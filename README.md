@@ -23,6 +23,20 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 > damage, data loss or game issues resulting from its use. See
 > [LICENSE](LICENSE) for details.
 
+> [!WARNING]
+> **Health and safety.** This is an early, experimental VR mod of a game that was made for flat
+> screens. Before use, read your headset manufacturer's health and safety warnings.
+> - VR can cause **motion sickness**, eye strain, headaches, dizziness or disorientation. Stop
+>   immediately if you feel unwell, and do not drive or do anything demanding until you have fully
+>   recovered.
+> - Play **seated**, take a break at least every 30 minutes, and keep your surroundings clear.
+> - Set your **IPD** (pupil distance) correctly in your headset and VR runtime: a wrong value is a
+>   common cause of eye strain and headaches.
+> - Use the comfort options (vignette, snap turn, no camera shake, level horizon) if smooth movement
+>   bothers you.
+> - Not recommended for children, or for anyone with a history of epilepsy, seizures or other
+>   conditions that VR may affect, without consulting a doctor.
+
 ## What it does
 
 - Starts OpenXR at runtime (the game was built without VR). With no runtime or headset the game
