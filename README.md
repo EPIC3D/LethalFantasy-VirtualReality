@@ -14,9 +14,13 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 
 > **Early, experimental release.** Without a proper headset this project is still very basic.
 > It was developed and tested **only on a PlayStation VR (PSVR1)** through the free iVRy driver
-> (demo) and SteamVR – **rotation only, no positional tracking, no motion controllers**. Quest,
-> Index, Steam Frame and other headsets, 6DoF and VR controllers are untested. Expect rough edges;
-> reports are welcome.
+> (demo) and SteamVR – **rotation only, no positional tracking, no motion controllers**. Index,
+> Steam Frame and other headsets and VR controllers are untested. Expect rough edges; reports are
+> welcome.
+>
+> **Community tested: Quest 3 + Virtual Desktop** ("Ultra" quality) – works, about 120 fps on an
+> RTX 4070 SUPER, and with the [LethalFantasy Gamepad](https://github.com/EPIC3D/LethalFantasy-Gamepad)
+> mod it plays as a complete seated VR game. Thanks for the report!
 
 > **Disclaimer:** This software is provided "as is", without warranty of any
 > kind. Use it at your own risk. The author accepts no responsibility for any
