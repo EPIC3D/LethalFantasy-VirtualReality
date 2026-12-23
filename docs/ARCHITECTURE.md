@@ -1,148 +1,141 @@
 # Architecture
 
-How LethalFantasy VR fits into the game and what else it needs on the PC. Diagrams are Mermaid (GitHub renders them).
+How LethalFantasy VR fits into the game, and what else it needs on the PC.
+
+| Colour in the diagrams | Meaning |
+|---|---|
+| 🟦 Blue | part of this mod |
+| ⬜ Grey | the game and Unity |
+| 🟩 Green | other software you install |
+| 🟨 Yellow, dashed | optional |
 
 ## 1. The whole picture
 
 ```mermaid
 flowchart TB
-    subgraph PC["Windows PC"]
-        subgraph Game["Lethal Fantasy (Unity 2022.3, URP, Mono) — built without XR"]
-            BepInEx["BepInEx 5<br/>(doorstop + Harmony)"]
-            Pre["LFVR.Preloader.dll<br/>(BepInEx patcher)"]
-            Plugin["LFVR.dll<br/>(the VR plugin)"]
-            UXR["Unity.XR.OpenXR.dll<br/>Unity.XR.Management.dll<br/>(shipped with the mod)"]
-            Native["UnityOpenXR.dll<br/>openxr_loader.dll<br/>UnitySubsystems manifests"]
-            GameCode["Game code<br/>PlayerDriver, Camera.main,<br/>URP renderer features, Altos sky/clouds, UI canvases"]
-        end
+    BEP["BepInEx 5<br/>mod loader"]:::ext
+    PRE["LFVR.Preloader.dll<br/>copies the OpenXR files"]:::mod
+    PLUG["LFVR.dll<br/>the VR plugin"]:::mod
+    UXR["Unity OpenXR files<br/>shipped with the mod"]:::mod
+    GAME["Lethal Fantasy<br/>built without XR"]:::game
+    OPT["Handle With Care<br/>LethalFantasy Gamepad"]:::opt
+    RT["OpenXR runtime<br/>SteamVR, Meta Link..."]:::ext
+    HMD["Headset"]:::ext
 
-        subgraph Optional["Optional mods (soft links, reflection only)"]
-            HWC["Handle With Care<br/>(LFPoke.dll)"]
-            Pad["LethalFantasy Gamepad<br/>(LFGamepad.dll)"]
-        end
+    BEP -->|"1. runs first"| PRE
+    BEP -->|"2. loads"| PLUG
+    PRE -->|"installs"| UXR
+    PLUG -->|"3. starts"| UXR
+    PLUG -->|"patches"| GAME
+    PLUG -.->|"adapts to"| OPT
+    UXR --> RT --> HMD
 
-        Runtime["Active OpenXR runtime<br/>SteamVR · Meta (Link / Air Link) · Virtual Desktop · WMR"]
-        Driver["Headset driver<br/>e.g. iVRy (PSVR) under SteamVR"]
-    end
-
-    HMD["Headset<br/>Quest 3/3S · PSVR · any OpenXR HMD"]
-
-    BepInEx -->|"before Unity scans subsystems"| Pre
-    Pre -->|"copies RuntimeDeps into LethalFantasy_Data"| Native
-    BepInEx -->|"loads"| Plugin
-    Plugin -->|"starts XR at runtime (XRBoot)"| UXR
-    UXR --> Native
-    Native -->|"OpenXR API"| Runtime
-    Runtime --> Driver --> HMD
-    Plugin -->|"Harmony patches, camera, UI, render fixes"| GameCode
-    Plugin -.->|"compat patches"| HWC
-    Plugin -.->|"reads stick / button state"| Pad
+    classDef mod fill:#2563eb,stroke:#1e40af,color:#ffffff
+    classDef game fill:#6b7280,stroke:#374151,color:#ffffff
+    classDef ext fill:#15803d,stroke:#14532d,color:#ffffff
+    classDef opt fill:#fde68a,stroke:#b45309,color:#1f2937,stroke-dasharray:5 4
 ```
-
-What has to be installed:
 
 | Piece | Where it comes from | Needed |
 |---|---|---|
-| BepInEx 5 (x64) | bepinex.dev | yes |
-| `LFVR.dll`, `LFVR.Preloader.dll`, `RuntimeDeps/` | this repo (`pack.sh` → `dist/`) | yes |
-| Unity OpenXR / XR Management DLLs and native plugins | harvested from the empty `unity/` project (OpenXR 1.14.3), shipped in the mod | yes |
-| An OpenXR runtime (SteamVR, Meta, Virtual Desktop…) | the headset vendor | yes, for VR |
-| Handle With Care | its own release | no (compat when present) |
-| LethalFantasy Gamepad | its own release | no (recommended for VR) |
+| BepInEx 5 (x64) | its own release | yes |
+| `LFVR.dll`, `LFVR.Preloader.dll` | this repo, packed by `pack.sh` | yes |
+| Unity OpenXR and XR Management files | built from the empty `unity/` project, shipped with the mod | yes |
+| OpenXR runtime | SteamVR, or your headset's own software | yes |
+| Headset driver under SteamVR (such as iVRy for PSVR) | its own release | only for headsets without native PC support |
+| Handle With Care | its own release | optional: its camera effects are adapted to VR |
+| LethalFantasy Gamepad | its own release | optional: menu button help is shown when a pad is connected |
 
-Without a headset or runtime the plugin stays out of the way: the game runs flat (`-novr` forces that).
+The links to the two optional mods are soft: they are looked up while the game runs, and nothing breaks without them.
 
 ## 2. Startup
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    participant D as BepInEx doorstop
-    participant P as LFVR.Preloader
-    participant U as Unity engine
-    participant L as LFVR plugin (Plugin.Awake)
-    participant X as XRBoot
-    participant R as OpenXR runtime
+flowchart TB
+    A["Preloader copies<br/>the OpenXR files"]:::mod
+    B["Unity starts and finds<br/>the OpenXR subsystem"]:::game
+    C["Plugin.Awake<br/>reads the config"]:::mod
+    D{{"VR enabled, no -novr?"}}:::ask
+    E["XRBoot starts OpenXR"]:::mod
+    F{{"Runtime and headset found?"}}:::ask
+    G["Patches applied,<br/>VR components added"]:::mod
+    H["VR"]:::good
+    I["Flat game"]:::game
 
-    D->>P: patcher stage (before the game assemblies load)
-    P->>U: copy UnityOpenXR / loader / subsystem manifests into LethalFantasy_Data
-    U->>U: scans subsystems (now finds OpenXR)
-    D->>L: load plugin
-    L->>L: bind config, Harmony patches, Host.Ensure()
-    L->>X: start XR (unless -novr)
-    X->>X: create XRGeneralSettings + OpenXRLoader by reflection<br/>(add to m_RegisteredLoaders first), MultiPass
-    X->>R: InitializeLoader → xrCreateInstance / session
-    R-->>X: session runs ~1 s later
-    X->>L: VrActive = true → VR rig, UI, render fixes switch on
+    A --> B --> C --> D
+    D -->|yes| E --> F
+    F -->|yes| G --> H
+    D -->|no| I
+    F -->|no| I
+
+    classDef mod fill:#2563eb,stroke:#1e40af,color:#ffffff
+    classDef game fill:#6b7280,stroke:#374151,color:#ffffff
+    classDef ask fill:#ede9fe,stroke:#6d28d9,color:#1f2937
+    classDef good fill:#15803d,stroke:#14532d,color:#ffffff
 ```
+
+- The preloader copies into `LethalFantasy_Data`, where Unity looks for XR subsystems at startup.
+- The game has no XR settings of its own, so `XRBoot` creates them and registers the OpenXR loader by reflection.
+- The headset session itself begins about a second after the subsystems start.
+- Rendering is multi-pass (one pass per eye): the game's shaders have no single-pass-instanced variants.
 
 ## 3. Inside the plugin
 
 ```mermaid
-flowchart LR
-    subgraph Core
-        Plugin["Plugin<br/>config, patches, VrActive"]
-        Host["Host<br/>recreates LFVR_Host after the game<br/>destroys DontDestroyOnLoad objects"]
-        XRBoot["XRBoot<br/>runtime OpenXR start"]
-    end
+flowchart TB
+    P["Plugin<br/>config and startup"]:::mod
+    X["XRBoot<br/>starts OpenXR"]:::mod
+    H["Host<br/>keeps the components alive"]:::mod
+    HP["Harmony patches<br/>change the game's code"]:::mod
 
-    subgraph View["Camera & comfort"]
-        VRRig["VRRig<br/>seated rig: game body + head pose<br/>(onBeforeRender)"]
-        Comfort["Comfort<br/>no camera shake / forced turns"]
-        Vignette["ComfortVignette"]
-        PostFx["VrPostFx<br/>blur, DOF, grain off"]
-    end
+    P --> X
+    P --> H
+    P --> HP
 
-    subgraph Render["Stereo rendering fixes"]
-        SkyXR["SkyXR<br/>EndlessGround off, sky sphere"]
-        CloudsXR["CloudsXR<br/>per-eye proxy camera for Altos clouds"]
-        Altos["AltosPasses"]
-    end
+    H --> V["<b>View</b><br/>VRRig<br/>ComfortVignette<br/>VrPostFx"]:::part
+    H --> U["<b>UI</b><br/>CanvasFixer<br/>AimHud"]:::part
+    H --> T["<b>Tuning</b><br/>LiveTuning<br/>PerfMonitor<br/>FrameTimer"]:::part
+    HP --> S["<b>Sky and clouds</b><br/>SkyXR<br/>CloudsXR<br/>AltosPasses"]:::part
+    HP --> C["<b>Input and comfort</b><br/>Comfort<br/>MouseRay"]:::part
+    HP --> O["<b>Other mods</b><br/>HwcCompat"]:::part
 
-    subgraph UI["UI"]
-        Canvas["CanvasFixer<br/>overlay canvases → texture → floating panel"]
-        AimHud["AimHud<br/>crosshair / prompts head-locked"]
-        Fixes["VrFixes<br/>UI depth, arms mode"]
-        MouseRay["MouseRay<br/>mouse ray through the panel"]
-    end
-
-    subgraph Compat["Other mods"]
-        HwcCompat["HwcCompat<br/>Handle With Care camera tricks → VR"]
-        PadInfo["PadInfo<br/>Gamepad mod link"]
-    end
-
-    subgraph Diag["Diagnostics"]
-        Perf["PerfMonitor · FrameTimer · LiveTuning"]
-    end
-
-    Plugin --> Host --> View & Render & UI & Compat & Diag
-    Plugin --> XRBoot
+    classDef mod fill:#2563eb,stroke:#1e40af,color:#ffffff
+    classDef part fill:#dbeafe,stroke:#1e40af,color:#1f2937
 ```
 
-## 4. One VR frame
+| Module | Job |
+|---|---|
+| `Host` | Recreates the mod's object whenever the game destroys it on a scene change |
+| `VRRig` | Seated camera: the game moves the body, the headset adds head rotation and lean |
+| `ComfortVignette` | Darkens the edges of the view while you move or turn |
+| `VrPostFx` | Turns off motion blur, depth of field and similar effects |
+| `CanvasFixer` | Draws the game's UI into a texture, shown on a panel floating in front of you |
+| `AimHud` | Optional: crosshair and prompts on their own canvas in the centre of the view |
+| `VrFixes` | UI depth and the first-person arms |
+| `SkyXR`, `CloudsXR`, `AltosPasses` | Make the sky and clouds correct for each eye, and cheaper |
+| `Comfort` | Removes camera shake, and other small input and comfort patches |
+| `MouseRay` | Aims the mouse through the floating panel when the cursor is free |
+| `HwcCompat`, `PadInfo` | Soft links to Handle With Care and LethalFantasy Gamepad |
+| `LiveTuning`, `PerfMonitor`, `FrameTimer` | Settings that apply while playing; performance logs when enabled |
+
+## 4. One frame in VR
 
 ```mermaid
-sequenceDiagram
-    participant G as Game (Update / LateUpdate)
-    participant V as VRRig (onBeforeRender)
-    participant URP as URP (MultiPass, left eye then right eye)
-    participant F as Render fixes (SkyXR, CloudsXR)
-    participant UI as CanvasFixer UI camera
-    participant R as OpenXR runtime
+flowchart TB
+    A["Game moves and<br/>turns the body"]:::game
+    B["VRRig adds the<br/>headset's pose"]:::mod
+    C["CanvasFixer places<br/>the UI panel"]:::mod
+    D["Unity draws the left eye,<br/>then the right eye"]:::game
+    E["OpenXR runtime<br/>shows it in the headset"]:::ext
+    S["SkyXR and CloudsXR<br/>correct each eye"]:::mod
 
-    G->>G: PlayerDriver moves body + yaw (mouse / stick)
-    G->>G: PreLateUpdate_UpdateCamera writes pitch to cameraTransform
-    V->>V: overwrite camera: body pose + headset rotation/lean
-    UI->>UI: render overlay canvases into a texture (non-XR camera)
-    URP->>F: per eye: renderer features
-    F-->>URP: stereo-correct sky and clouds
-    URP->>R: submit both eyes
-    R->>R: compositor / reprojection → headset
+    A --> B --> C --> D --> E
+    S -.->|"during drawing"| D
+
+    classDef mod fill:#2563eb,stroke:#1e40af,color:#ffffff
+    classDef game fill:#6b7280,stroke:#374151,color:#ffffff
+    classDef ext fill:#15803d,stroke:#14532d,color:#ffffff
 ```
 
-## 5. Experimental, shelved (not in releases)
-
-Hand tracking (`Hands.Enabled`, off by default): Leap Motion via LeapC or OpenXR
-`XR_EXT_hand_tracking` → `HandTracking` / `LeapHands` → `HandPointer` (cursor + pinch), `HandVisual`,
-`ArmsWear` (game arms follow your hands), `HandTouch` + `HwcInput` (touches drive Handle With Care).
-Needs the Ultraleap Tracking Service.
+`VRRig` and `CanvasFixer` run in `Application.onBeforeRender`, after the game's own camera update. This order matters:
+the game writes the camera rotation in `LateUpdate`, so anything set earlier would be overwritten.
