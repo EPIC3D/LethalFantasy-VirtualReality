@@ -5,16 +5,17 @@ using UnityEngine;
 
 namespace LethalFantasyVR
 {
-    /// Soft compatibility with Handle With Care (LFPoke), patched from this side only (no change to that
+    /// Soft compatibility with Handle With Care (HandleWithCare.dll, before 0.11.0 LFPoke.dll), patched from this side only (no change to that
     /// mod). It steers the flat-screen camera in two ways that do not work in a headset:
     ///  - it overwrites the camera rotation before rendering (glances, the nest view), which wiped out your
     ///    head rotation. In VR the glances are skipped (forced camera turns are uncomfortable) and the nest
-    ///    view becomes the base your head looks around from.
+    ///    view becomes the base your head looks around from. The same for its scenes that move your eyes
+    ///    elsewhere (lying in bed, on her chest, under her foot; 0.11.0): the scene's direction, kept level.
     ///  - it zooms with the field of view (vore tease), which a headset ignores: moved the view forward instead.
     static class HwcCompat
     {
         static Type Runner;
-        static FieldInfo nestW, zoom;
+        static FieldInfo nestW, zoom, bedW, bedRot;   // bed*: 0.11.0 and later, null before
         static MethodInfo ease;
         static bool done;
 
@@ -26,6 +27,7 @@ namespace LethalFantasyVR
             if (Runner == null) return;
             done = true;
             nestW = AccessTools.Field(Runner, "_nestW"); zoom = AccessTools.Field(Runner, "_zoom"); ease = AccessTools.Method(Runner, "ZoomEase");
+            if (Runner.Assembly.GetName().Name != "LFPoke") { bedW = AccessTools.Field(Runner, "_bsW"); bedRot = AccessTools.Field(Runner, "_bsRot"); }
             var vt = AccessTools.Method(Runner, "ViewTurn");
             if (vt != null)
                 try { new Harmony(Plugin.Guid + ".hwc").Patch(vt, postfix: new HarmonyMethod(typeof(HwcCompat), nameof(ViewTurnPostfix))); }
@@ -36,7 +38,14 @@ namespace LethalFantasyVR
             // Only that mod's own assembly: AccessTools.TypeByName scans everything and trips over
             // assemblies with missing references (log noise).
             foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
-                if (a.GetName().Name == "LFPoke") { var t = a.GetType("LFPoke.PokeRunner", false); if (t != null) Plugin.Log.LogInfo("Handle With Care found: VR camera compatibility on."); return t; }
+            {
+                string n = a.GetName().Name;
+                if (n != "HandleWithCare" && n != "LFPoke") continue;   // renamed in 0.11.0; the type kept its name
+                var t = a.GetType("LFPoke.PokeRunner", false);
+                if (t == null) continue;
+                Plugin.Log.LogInfo($"Handle With Care found ({n} {a.GetName().Version}): VR camera compatibility on.");
+                return t;
+            }
             return null;
         }
         static UnityEngine.Object inst;
@@ -55,12 +64,37 @@ namespace LethalFantasyVR
 
         static float Get(FieldInfo f, object o) { try { return f != null && o != null ? (float)f.GetValue(o) : 0f; } catch { return 0f; } }
 
-        static void ViewTurnPostfix(object __instance, ref Quaternion rot, ref bool __result)
+        static void ViewTurnPostfix(object __instance, Camera __0, ref Quaternion rot, ref bool __result)
         {
             if (__instance is UnityEngine.Object o) inst = o;   // its runner may be hidden from FindObjectOfType
             if (!Plugin.VrActive || !__result) return;
+            float bed = Get(bedW, __instance);
+            if (bed <= 0f) hasBedYaw = false;
             if (Get(nestW, __instance) > 0f && VRRig.HasHead) rot = rot * VRRig.LastHeadRot;   // nest: her view + your head
-            else __result = false;   // glances: leave the view to your head
+            else if (bed > 0f && VRRig.HasHead && BedBase(__instance, __0, bed, out var b)) rot = b * VRRig.LastHeadRot;
+            else { __result = false; rot = __0.transform.rotation; }   // glances: leave the view (and that mod's mouse ray) to your head
+        }
+
+        static bool hasBedYaw;
+        static float bedYaw;
+
+        /// The base your head looks around from while that mod has your eyes elsewhere: from your body's
+        /// direction to the scene's as it fades in. Only its yaw (level horizon), and held: the scene's
+        /// rocking and shaking stay out of your view; a real change of direction is taken over at once.
+        static bool BedBase(object runner, Camera cam, float w, out Quaternion b)
+        {
+            b = Quaternion.identity;
+            var ct = cam.transform.parent;
+            if (bedRot == null || ct == null) return false;
+            Quaternion scene;
+            try { scene = (Quaternion)bedRot.GetValue(runner); } catch { return false; }
+            Vector3 f = scene * Vector3.forward;
+            if (Mathf.Abs(f.y) > 0.9f) f = scene * (f.y > 0f ? Vector3.down : Vector3.up);   // looking straight up / down: where the top of the head points away from
+            float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            if (!hasBedYaw || Mathf.Abs(Mathf.DeltaAngle(bedYaw, yaw)) > 40f) { bedYaw = yaw; hasBedYaw = true; }
+            Quaternion body = ct.rotation * Quaternion.Inverse(VRRig.LastHeadRot);   // as VRRig set it this frame
+            b = Quaternion.Slerp(body, Quaternion.Euler(0f, bedYaw, 0f), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(w)));
+            return true;
         }
 
         /// Forward offset (camera-local units) standing in for the mod's FOV zoom.

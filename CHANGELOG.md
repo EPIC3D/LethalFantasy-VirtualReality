@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.2 - 2026-12-27 (game beta 1.0.3)
+Compatibility with Handle With Care 0.11.0.
+
+> **Not tested in a headset or in play.** Only checked that the game starts in VR (without a headset) and that
+> Handle With Care 0.8.1 and 0.11.0 are both found. The new scenes and the aiming are untested. Reports are welcome.
+
+- Handle With Care is found again under its new file name (`HandleWithCare.dll`); older versions
+  (`LFPoke.dll`) still work. Without this update the nest view, the skipped camera glances and the
+  zoom replacement do not work with 0.11.0.
+- Its new scenes that move your eyes elsewhere (such as lying in bed) face the right way: the scene
+  sets the direction, your head looks around freely. The horizon stays level, without view shaking.
+- Mouse aiming no longer follows a camera glance that is skipped in VR.
+
 ## 0.1.1 - 2026-12-20 (game beta 1.0.3)
 Tested on PSVR (iVRy) with the other LethalFantasy mods installed.
 

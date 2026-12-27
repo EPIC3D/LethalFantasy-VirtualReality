@@ -15,7 +15,7 @@ namespace LethalFantasyVR
     {
         public const string Guid = "com.epicopy.lethalfantasyvr";
         public const string Name = "LethalFantasy VirtualReality";
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, DisableCameraShake, LockHorizon, VolumetricClouds, EndlessGround, VolumetricFog, Grass;

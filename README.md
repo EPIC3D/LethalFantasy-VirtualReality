@@ -114,6 +114,7 @@ libraries in `lib/` are harvested from an empty Unity 2022.3.62f1 project (`unit
 - **Handle With Care** relies on many flat-screen camera tricks (3D hands, vignettes, poke on held
   items), so it is not VR compatible yet. First-person arms are hidden in VR by default
   (`Body.Arms = Hidden`), which also hides its 3D hands.
+- Support for the scenes of **Handle With Care 0.11.0** (since 0.1.2) is **untested** in a headset.
 - A Handle With Care pointing-hand icon can get stuck in the centre of the view.
 - The HUD fades out while something is right in front of you (`UI.HideCloserThan`), so it does not
   show through close bodies or walls.
