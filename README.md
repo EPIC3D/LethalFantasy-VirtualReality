@@ -1,4 +1,13 @@
-<p align="center"><img src="assets/virtualreality_banner.svg" alt="LethalFantasy – VirtualReality" width="600"></p>
+<p align="center">
+  <img src="assets/virtualreality_banner.svg" alt="LethalFantasy Virtual Reality" width="600">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-VirtualReality/total?color=green&label=Total%20Downloads" alt="Total Downloads">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-VirtualReality/latest/total?color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+</p>
+
+<br>
 
 # VirtualReality – OpenXR VR for LethalFantasy
 
