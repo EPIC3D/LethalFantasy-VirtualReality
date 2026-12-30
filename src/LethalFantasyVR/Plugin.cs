@@ -13,9 +13,10 @@ namespace LethalFantasyVR
     [BepInPlugin(Guid, Name, Version)]
     public class Plugin : BaseUnityPlugin
     {
+        // Never change it: the Mod Manager and other mods know the mod by this ID.
         public const string Guid = "com.epicopy.lethalfantasyvr";
-        public const string Name = "LethalFantasy VirtualReality";
-        public const string Version = "0.1.2";
+        public const string Name = "Virtual Reality";
+        public const string Version = "0.1.3";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, DisableCameraShake, LockHorizon, VolumetricClouds, EndlessGround, VolumetricFog, Grass;
@@ -36,10 +37,37 @@ namespace LethalFantasyVR
         /// <summary>True once an OpenXR session is running; everything VR-specific checks this.</summary>
         internal static bool VrActive;
 
+        /// <summary>Settings in BepInEx/config/virtualreality.cfg (BepInEx itself would name the file after the GUID).</summary>
+        private static ConfigFile cfg;
+        /// <summary>The Mod Menu reads this, as the settings are not in the plugin's own Config.</summary>
+        public static System.Collections.Generic.IEnumerable<ConfigEntryBase> ModMenuEntries =>
+            cfg == null ? new ConfigEntryBase[0] : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(cfg, kv => kv.Value));
+
+        /// <summary>Opens the settings file; the one of versions up to 0.1.2 is renamed, so its settings are kept.</summary>
+        private ConfigFile OpenConfig()
+        {
+            string file = System.IO.Path.Combine(Paths.ConfigPath, "virtualreality.cfg");
+            string old = System.IO.Path.Combine(Paths.ConfigPath, Guid + ".cfg");
+            if (!System.IO.File.Exists(file) && System.IO.File.Exists(old))
+            {
+                try
+                {
+                    System.IO.File.Move(old, file);
+                    Log.LogInfo("Settings moved from " + Guid + ".cfg to virtualreality.cfg");
+                }
+                catch (System.Exception e)
+                {
+                    Log.LogWarning("Settings file not renamed, using the old one: " + e.Message);
+                    file = old;
+                }
+            }
+            return cfg = new ConfigFile(file, true, Info.Metadata);
+        }
+
         private void Awake()
         {
             Log = Logger;
-            ConfigFile = Config;
+            var Config = ConfigFile = OpenConfig();   // hides the plugin's own Config on purpose
             Enabled = Config.Bind("General", "Enabled", true, "Start the game in VR (OpenXR). Also skipped with the -novr command line switch.");
             RecenterKey = Config.Bind("General", "RecenterKey", KeyCode.F8, "Recenter the seated view: look straight ahead and press this.");
             DisableCameraShake = Config.Bind("Comfort", "DisableCameraShake", true, "No camera shake in VR (a common cause of motion sickness).");

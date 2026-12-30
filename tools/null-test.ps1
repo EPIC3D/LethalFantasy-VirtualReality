@@ -9,7 +9,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $vrs = "D:\Program Files (x86)\Steam\config\steamvr.vrsettings"
-$cfg = Join-Path $Game "BepInEx\config\com.epicopy.lethalfantasyvr.cfg"
+$cfg = Join-Path $Game "BepInEx\config\virtualreality.cfg"
 $py = @'
 import json, sys
 p, on = sys.argv[1], sys.argv[2] == "1"
@@ -40,7 +40,7 @@ try {
     if ($Flat) { $p = Start-Process -FilePath $exe -WorkingDirectory $Game -PassThru -ArgumentList "-novr" }
     else { $p = Start-Process -FilePath $exe -WorkingDirectory $Game -PassThru }
     Start-Sleep $Seconds
-    Select-String -Path (Join-Path $Game "BepInEx\LogOutput.log") -Pattern "LethalFantasy VR\]|Exception" | Select-Object -First 25 | ForEach-Object { $_.Line }
+    Select-String -Path (Join-Path $Game "BepInEx\LogOutput.log") -Pattern "Virtual Reality\]|Exception" | Select-Object -First 25 | ForEach-Object { $_.Line }
     Get-ChildItem (Join-Path $Game "BepInEx\LFVR_capture_*") | ForEach-Object { $_.FullName }
 }
 finally {

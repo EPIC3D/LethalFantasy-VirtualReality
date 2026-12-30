@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+ZIP="dist/LethalFantasy-VirtualReality-0.1.3.zip"
+if [ -e "$ZIP.sig" ]; then echo "$ZIP is signed already: raise the version."; exit 1; fi
+
 dotnet build src/LethalFantasyVR/LethalFantasyVR.csproj -c Release -nologo -v q
 dotnet build src/LethalFantasyVR.Preloader/LethalFantasyVR.Preloader.csproj -c Release -nologo -v q
 
@@ -12,13 +15,13 @@ rm -rf "$OUT"
 P="$OUT/BepInEx/plugins/VirtualReality"
 mkdir -p "$P" "$OUT/BepInEx/patchers/VirtualReality"
 cp src/LethalFantasyVR/bin/Release/netstandard2.1/LFVR.dll "$P/"
+cp src/LethalFantasyVR/game-versions.txt "$P/"   # read by the Mod Manager
 cp lib/Managed/*.dll "$P/"
 cp -r lib/RuntimeDeps "$P/"
 cp -r licenses "$P/" 2>/dev/null || true
 cp src/LethalFantasyVR.Preloader/bin/Release/netstandard2.1/LFVR.Preloader.dll "$OUT/BepInEx/patchers/VirtualReality/"
 cp README.md CHANGELOG.md "$OUT/" 2>/dev/null || true
 echo "Packed: $OUT"
-ZIP="dist/LethalFantasy-VirtualReality-0.1.2.zip"
 rm -f "$ZIP"
 python -c "import os,sys,zipfile
 o,src=sys.argv[1],sys.argv[2]

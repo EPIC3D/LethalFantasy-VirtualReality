@@ -55,7 +55,7 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 - Graphics fixes for stereo (green sky, per-eye volumetric clouds) and VR performance settings
   (reduced shadows, Altos aerial fog off by default, render scale, fog, grass).
 - Settings appear in the game's MODS tab (LF Mod Menu) or in
-  `BepInEx/config/com.epicopy.lethalfantasyvr.cfg`.
+  `BepInEx/config/virtualreality.cfg` (up to 0.1.2: `com.epicopy.lethalfantasyvr.cfg`; renamed at the first start).
 
 ## What we learned on PSVR (iVRy)
 
